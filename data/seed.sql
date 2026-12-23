@@ -50,18 +50,18 @@ VALUES
 
 INSERT INTO paiement (id_paiement, montant, mode_paiement, id_reservation)
 VALUES
-(1, 60000.00, 'especes', 41),
-(2, 80000.00, 'especes', 42),
-(3, 40000.00, 'carte', 43),
-(4, 40000.00, 'carte', 45),
-(5, 60000.00, 'virement', 46),
-(6, 60000.00, 'especes', 47),
-(7, 80000.00, 'carte', 48),
-(8, 40000.00, 'virement', 49),
-(9, 60000.00, 'especes', 50),
-(10, 60000.00, 'especes', 52),
-(11, 60000.00, 'virement', 53),
-(12, 80000.00, 'especes', 54);
+(1, 60000.00, 'especes', 41, '2026-01-10'),
+(2, 80000.00, 'especes', 42, '2026-01-15'),
+(3, 40000.00, 'carte', 43, '2026-02-05'),
+(4, 40000.00, 'carte', 45, '2026-02-18'),
+(5, 60000.00, 'virement', 46, '2026-03-03'),
+(6, 60000.00, 'especes', 47, '2026-03-20'),
+(7, 80000.00, 'carte', 48, '2026-04-08'),
+(8, 40000.00, 'virement', 49, '2026-04-22'),
+(9, 60000.00, 'especes', 50, '2026-05-12'),
+(10, 60000.00, 'especes', 52, '2026-05-25'),
+(11, 60000.00, 'virement', 53, '2026-06-07'),
+(12, 80000.00, 'especes', 54, '2026-06-19');
 
 INSERT INTO entretien
 (id_entretien, `date_prévue`, date_realisation, cout, immatriculation)
