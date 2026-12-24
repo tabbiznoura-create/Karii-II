@@ -15,6 +15,9 @@
             <a href="clients/index.php">Clients</a>
             <a href="vehicules/index.php">Voitures</a>
             <a href="reservations/index.php">Réservations</a>
+            <a href="entretiens/index.php">Entretiens</a>
+            <a href="paiements/index.php">Paiements</a>
+
         </nav>
     </header>
 
@@ -40,7 +43,23 @@
                 <p>Gérer les réservations</p>
                 <a href="reservations/index.php">Voir les réservations</a>
             </div>
-        </div>
+
+             </div>
+            <div class="cards">
+
+            <div class="card">
+                <h3>Entretiens</h3>
+                <p>Gérer les voitures</p>
+                <a href="vehicules/index.php">Voir les voitures</a>
+            </div>
+            <div class="card">
+                <h3>paiements</h3>
+                <p>Gérer les paiements</p>
+                <a href="clients/index.php">Voir les paiements</a>
+            </div>
+            
+            </div>
+            
     </main>
 
 </body>

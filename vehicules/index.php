@@ -1,4 +1,18 @@
 
+<?php 
+
+require_once __DIR__ . '/../config/db.php';
+
+$pdo = db();
+
+$sql = "SELECT immatriculation, marque, modele, prix_jour FROM voiture ORDER BY immatriculation DESC";
+
+$stmt = $pdo->query($sql);
+
+$voitures = $stmt->fetchAll();
+
+?>
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -16,6 +30,7 @@
             <a href="../clients/index.php">Clients</a>
             <a href="index.php">Voitures</a>
             <a href="../reservations/index.php">Réservations</a>
+            <a href="../entretiens/index.php">Entretiens</a>
         </nav>
     </header>
 
@@ -37,16 +52,29 @@
             </thead>
 
             <tbody>
+                <?php if (count($voitures) > 0): ?>
+
+                    <?php foreach ($voitures as $voiture): ?>
                 <tr>
-                    <td>12345-A-6</td>
-                    <td>Dacia</td>
-                    <td>Logan</td>
-                    <td>250 DH</td>
+                    <td><?= e($voiture['immatriculation']) ?></td>
+                    <td><?= e($voiture['marque']) ?></td>
+                    <td><?= e($voiture['modele']) ?></td>
+                    <td><?= e($voiture['prix_jour']) ?></td>
                     <td>
-                        <a href="edit.php?id=1">Modifier</a>
-                        <a href="delete.php?id=1">Supprimer</a>
+                        <a href="edit.php?id=<?= urlencode($voiture['immatriculation']) ?>">Modifier</a>
+                        <a href="delete.php?id=<?= urlencode($voiture['immatriculation']) ?>">Supprimer</a>
                     </td>
                 </tr>
+
+                <?php endforeach; ?>
+
+                <?php else: ?>
+
+                    <tr>
+                        <td colspan="4">Aucun voiture trouvé.</td>
+                    </tr>
+
+                <?php endif; ?>
             </tbody>
         </table>
     </main>

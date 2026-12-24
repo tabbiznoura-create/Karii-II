@@ -1,3 +1,27 @@
+<?php
+
+require_once __DIR__ . '/../config/db.php';
+
+$pdo = db();
+
+$sql = "SELECT r.id_reservation,
+                r.date_emprunt,
+                r.date_retour,
+                c.nom,
+                c.prenom,
+                v.immatriculation,
+                v.marque
+            
+        FROM reservation r
+        INNER JOIN client c ON r.id_client = c.id_client
+        INNER JOIN voiture v ON r.immatriculation = v.immatriculation
+        ORDER BY r.id_reservation DESC";
+
+$stmt = $pdo->query($sql);
+
+$reservations = $stmt->fetchAll();
+
+?>
 
 <!DOCTYPE html>
 <html lang="fr">
@@ -13,46 +37,71 @@
         <h1>Kari</h1>
         <nav>
             <a href="../index.php">Accueil</a>
-            <a href="../clients/index.php">Clients</a>
+            <a href="/clients/index.php">Clients</a>
             <a href="../vehicules/index.php">Voitures</a>
             <a href="index.php">Réservations</a>
+            <a href="../entretiens/index.php">Entretiens</a>
+            <a href="../paiements/index.php">Paiements</a>
         </nav>
     </header>
 
     <main>
-        <h2>Gestion des réservations</h2>
-        <p>Gérer les réservations et les locations</p>
+        <h2>Gestion des reservations</h2>
+        <p>Liste des reservations de l'agence</p>
 
-        <a href="create.php" class="btn">+ Nouvelle réservation</a>
+        <a href="create.php" class="btn">+ Ajouter un reservation</a>
 
         <table>
             <thead>
                 <tr>
-                    <th>ID</th>
-                    <th>Client</th>
-                    <th>Véhicule</th>
-                    <th>Date début</th>
-                    <th>Date retour</th>
-                    <th>Prix / jour</th>
-                    <th>Statut</th>
+                    <th>id_reservation</th>
+                    <th>nom et prenom</th>
+                    <th>marque et immatriculation</th>
+                    <th>date_emprunt</th>
+                    <th>date_retour</th>
                     <th>Actions</th>
+
                 </tr>
             </thead>
 
             <tbody>
+
+                <?php if (count($reservations) > 0): ?>
+                    
+                    <?php foreach ($reservations as $reservation): ?>
+
                 <tr>
-                    <td>1</td>
-                    <td>Ahmed Alami</td>
-                    <td>12345-A-6</td>
-                    <td>25/12/2026</td>
-                    <td>28/12/2026</td>
-                    <td>250 DH</td>
-                    <td>Confirmée</td>
+                    <td><?= (int) $reservation['id_reservation'] ?></td>
+
                     <td>
-                        <a href="edit.php?id=1">Modifier</a>
-                        <a href="delete.php?id=1">Supprimer</a>
+                        <?= e($reservation['nom']) ?>
+                        <?= e($reservation['prenom']) ?>
+                    </td>
+
+                    <td>
+                        <?= e($reservation['marque']) ?>
+                        <?= e($reservation['immatriculation']) ?>
+                    </td>
+                    
+                    <td><?= e($reservation['date_emprunt']) ?></td>
+                    <td><?= e($reservation['date_retour']) ?></td>
+
+
+                    <td>
+                        <a href="edit.php?id=<?= (int) $reservation['id_reservation'] ?>">Modifier</a>
+                        <a href="delete.php?id=<?= (int) $reservation['id_reservation'] ?>">Supprimer</a>
                     </td>
                 </tr>
+
+                <?php endforeach; ?>
+                
+                <?php else: ?>
+
+                    <tr>
+                        <td colspan="6">Aucun réservation trouvée.</td>
+                    <tr>
+
+                <?php endif; ?>
             </tbody>
         </table>
     </main>

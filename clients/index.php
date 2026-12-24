@@ -4,7 +4,7 @@ require_once __DIR__ . '/../config/db.php';
 
 $pdo = db();
 
-$sql = "SELECT id_client, nom, prenom FROM client ORDER BY id_client DESC";
+$sql = "SELECT id_client, nom, prenom, telephone, email FROM client ORDER BY id_client DESC";
 
 $stmt = $pdo->query($sql);
 
@@ -29,6 +29,9 @@ $clients = $stmt->fetchAll();
             <a href="index.php">Clients</a>
             <a href="../vehicules/index.php">Voitures</a>
             <a href="../reservations/index.php">Réservations</a>
+            <a href="../entretiens/index.php">Entretiens</a>
+            <a href="../paiements/index.php">Paiements</a>
+
         </nav>
     </header>
 
@@ -60,8 +63,8 @@ $clients = $stmt->fetchAll();
                     <td><?= (int) $client['id_client'] ?></td>
                     <td><?= e($client['nom']) ?></td>
                     <td><?= e($client['prenom']) ?></td>
-                    <td><?= (string)$client['telephone']?></td>
-                    <td><?= (string)$client['email']?></td>
+                    <td><?= (string) $client['telephone']?></td>
+                    <td><?= (string) $client['email']?></td>
                     <td>
                         <a href="edit.php?id=<?= (int) $client['id_client']?>">Modifier</a>
                         <a href="delete.php?id=<?= (int) $client['id_client']?>">Supprimer</a>
@@ -73,7 +76,7 @@ $clients = $stmt->fetchAll();
                 <?php else: ?>
 
                     <tr>
-                        <td>Aucun client trouvé.</td>
+                        <td colspan="6">Aucun client trouvé.</td>
                     <tr>
 
                 <?php endif; ?>

@@ -48,7 +48,7 @@ VALUES
 (59, '2026-12-19', '2026-12-21', 3, '12358-A-1', 30000.00, 200000.00, 'terminee'),
 (60, '2026-12-20', '2026-12-22', 4, '12358-A-1', 30000.00, 200000.00, 'terminee');
 
-INSERT INTO paiement (id_paiement, montant, mode_paiement, id_reservation)
+INSERT INTO paiement (id_paiement, montant, mode_paiement, id_reservation, date_paiement)
 VALUES
 (1, 60000.00, 'especes', 41, '2026-01-10'),
 (2, 80000.00, 'especes', 42, '2026-01-15'),
@@ -64,7 +64,7 @@ VALUES
 (12, 80000.00, 'especes', 54, '2026-06-19');
 
 INSERT INTO entretien
-(id_entretien, `date_prévue`, date_realisation, cout, immatriculation)
+(id_entretien, date_prévue, date_realisation, cout, immatriculation)
 VALUES
 (1, '2026-12-01', NULL, 0.00, '12345-A-1'),
 (2, '2026-12-02', '2026-12-02', 3000.00, '12355-A-1'),

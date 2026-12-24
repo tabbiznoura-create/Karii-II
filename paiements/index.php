@@ -1,4 +1,24 @@
+<?php
+require_once __DIR__ . '/../config/db.php';
+$pdo = db();
 
+$sql = "SELECT 
+            p.id_paiement,
+            p.montant,
+            p.mode_paiement,
+            p.id_paiement,
+            p.date_paiement,
+            r.id_reservation
+
+            FROM paiement p
+            INNER JOIN reservation r ON r.id_reservation = r.id_reservation
+            ORDER BY p.id_paiement DESC";
+
+$stmt = $pdo->query($sql);
+
+$paiements = $stmt->fetchAll();
+
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -16,6 +36,7 @@
             <a href="../clients/index.php">Clients</a>
             <a href="../vehicules/index.php">Voitures</a>
             <a href="../reservations/index.php">Réservations</a>
+            <a href="index.php">Paiements</a>
         </nav>
     </header>
 
@@ -37,16 +58,31 @@
             </thead>
 
             <tbody>
+
+            <?php if (count($paiements) > 0): ?>
+
+                <?php foreach ($paiements as $paiement): ?>
+
                 <tr>
-                    <td>1</td>
-                    <td>Réservation #1</td>
-                    <td>500 DH</td>
-                    <td>23/12/2026</td>
+                    <td><?= (int) $paiement['id_paiement'] ?></td>
+                    <td>Réservation #<?= (int) $paiement['id_reservation'] ?></td>
+                    <td><?= (int) $paiement['montant'] ?> DH</td>
+                    <td><?= e($paiement['date_paiement'])?></td>
                     <td>
-                        <a href="edit.php?id=1">Modifier</a>
-                        <a href="delete.php?id=1">Supprimer</a>
+                        <a href="edit.php?id=<?= (int) $paiement['id_paiement'] ?>">Modifier</a>
+                        <a href="delete.php?id=<?= (int) $paiement['id_paiement'] ?>">Supprimer</a>
                     </td>
                 </tr>
+
+                <?php endforeach; ?>
+
+                <?php else: ?>
+
+                    <tr>
+                        <td colspan="5">Aucun paiement troubée.</td>
+                    </tr>
+
+                <?php endif; ?>
             </tbody>
         </table>
     </main>
