@@ -2,14 +2,22 @@
 
 require_once __DIR__ . '/../config/db.php';
 
+
+try{
 $pdo = db();
 
 $sql = "SELECT immatriculation, marque, modele, prix_jour FROM voiture ORDER BY immatriculation DESC";
 
-$stmt = $pdo->query($sql);
+$stmt = $pdo->prepare($sql);
+$stmt->execute();
 
 $voitures = $stmt->fetchAll();
+}  catch (PDOException $e) {
 
+    $erreur = "Une erreur est survenue. Veuillez réessayer.";
+    $voitures = [];
+
+}
 ?>
 
 <!DOCTYPE html>

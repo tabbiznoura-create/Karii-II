@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/../config/db.php';
+
+try {
 $pdo = db();
 
 $sql = "SELECT 
@@ -14,9 +16,16 @@ $sql = "SELECT
             INNER JOIN reservation r ON r.id_reservation = r.id_reservation
             ORDER BY p.id_paiement DESC";
 
-$stmt = $pdo->query($sql);
+$stmt = $pdo->prepare($sql);
+$stmt->execute();
 
 $paiements = $stmt->fetchAll();
+} catch (PDOException $e) {
+
+    $erreur = "Une erreur est survenue. Veuillez réessayer.";
+    $voitures = [];
+
+}
 
 ?>
 <!DOCTYPE html>

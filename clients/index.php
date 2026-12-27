@@ -2,13 +2,28 @@
 
 require_once __DIR__ . '/../config/db.php';
 
+
+try {
 $pdo = db();
 
-$sql = "SELECT id_client, nom, prenom, telephone, email FROM client ORDER BY id_client DESC";
+$recherche = $_GET['recherche'] ?? '';
 
-$stmt = $pdo->query($sql);
+$sql = "SELECT * FROM client WHERE nom LIKE :nom";
+
+$stmt = $pdo->prepare($sql);
+$stmt->execute([
+    
+    ':nom' => '%' . $recherche . '%'
+]);
 
 $clients = $stmt->fetchAll();
+
+} catch (PDOException $e) {
+
+    $erreur = "Une erreur est survenue. Veuillez réessayer.";
+    $voitures = [];
+
+}
 
 ?>
 
@@ -38,6 +53,11 @@ $clients = $stmt->fetchAll();
     <main>
         <h2>Gestion des clients</h2>
         <p>Liste des clients de l'agence</p>
+
+        <form method="GET">
+    <input type="text" name="recherche" placeholder="Rechercher un client par nom" value="<?= e($recherche) ?>">
+    <button type="submit">Rechercher</button>
+</form>
 
         <a href="create.php" class="btn">+ Ajouter un client</a>
 
@@ -77,8 +97,8 @@ $clients = $stmt->fetchAll();
                     <td><?= (int) $client['id_client'] ?></td>
                     <td><?= e($client['nom']) ?></td>
                     <td><?= e($client['prenom']) ?></td>
-                    <td><?= (string) $client['telephone']?></td>
-                    <td><?= (string) $client['email']?></td>
+                    <td><?= e((string) $client['telephone'])?></td>
+                    <td><?= e((string) $client['email'])?></td>
                     <td>
                         <a href="edit.php?id=<?= (int) $client['id_client']?>">Modifier</a>
                         <a href="delete.php?id=<?= (int) $client['id_client']?>"
@@ -91,7 +111,7 @@ $clients = $stmt->fetchAll();
                 <?php else: ?>
 
                     <tr>
-                        <td colspan="6">Aucun client trouvé.</td>
+                        <td colspan="5">Aucun client trouvé.</td>
                 </tr>
 
                 <?php endif; ?>

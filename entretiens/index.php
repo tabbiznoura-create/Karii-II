@@ -1,6 +1,7 @@
 <?php 
 require_once __DIR__ . '/../config/db.php';
 
+try{
 $pdo = db();
 
 $sql = "SELECT e.id_entretien,
@@ -12,9 +13,16 @@ $sql = "SELECT e.id_entretien,
         JOIN voiture v ON e.immatriculation = v.immatriculation
         ORDER BY e.id_entretien DESC";
 
-$stmt = $pdo->query($sql);
+$stmt = $pdo->prepare($sql);
+$stmt->execute();
 
 $entretiens = $stmt->fetchAll();
+} catch (PDOException $e) {
+
+    $erreur = "Une erreur est survenue. Veuillez réessayer.";
+    $voitures = [];
+
+}
 
 ?>
 

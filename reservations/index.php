@@ -1,7 +1,7 @@
 <?php
 
 require_once __DIR__ . '/../config/db.php';
-
+try {
 $pdo = db();
 
 $sql = "SELECT r.id_reservation,
@@ -17,9 +17,16 @@ $sql = "SELECT r.id_reservation,
         INNER JOIN voiture v ON r.immatriculation = v.immatriculation
         ORDER BY r.id_reservation DESC";
 
-$stmt = $pdo->query($sql);
+$stmt = $pdo->prepare($sql);
+$stmt->execute();
 
 $reservations = $stmt->fetchAll();
+} catch (PDOException $e) {
+
+    $erreur = "Une erreur est survenue. Veuillez réessayer.";
+    $voitures = [];
+
+}
 
 ?>
 
