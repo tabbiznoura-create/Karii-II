@@ -41,6 +41,18 @@ $clients = $stmt->fetchAll();
 
         <a href="create.php" class="btn">+ Ajouter un client</a>
 
+                <?php if (isset($_GET['erreur']) && $_GET['erreur'] === 'reservations'): ?>
+
+                <p>Impossible de supprimer ce client : il possède des réservations.</p>
+
+                <?php endif; ?>
+
+                <?php if (isset($_GET['success']) && $_GET['success'] === 'suppression'): ?>
+
+                <p>Le client a été supprimé avec succès.</p>
+
+                <?php endif; ?>
+
         <table>
             <thead>
                 <tr>
@@ -59,6 +71,8 @@ $clients = $stmt->fetchAll();
                     
                     <?php foreach ($clients as $client): ?>
 
+
+
                 <tr>
                     <td><?= (int) $client['id_client'] ?></td>
                     <td><?= e($client['nom']) ?></td>
@@ -67,7 +81,8 @@ $clients = $stmt->fetchAll();
                     <td><?= (string) $client['email']?></td>
                     <td>
                         <a href="edit.php?id=<?= (int) $client['id_client']?>">Modifier</a>
-                        <a href="delete.php?id=<?= (int) $client['id_client']?>">Supprimer</a>
+                        <a href="delete.php?id=<?= (int) $client['id_client']?>"
+                        onclick="return confirm('Voulez-vous vraiment supprimer ce client ?')">Supprimer</a>
                     </td>
                 </tr>
 
@@ -77,7 +92,7 @@ $clients = $stmt->fetchAll();
 
                     <tr>
                         <td colspan="6">Aucun client trouvé.</td>
-                    <tr>
+                </tr>
 
                 <?php endif; ?>
             </tbody>
