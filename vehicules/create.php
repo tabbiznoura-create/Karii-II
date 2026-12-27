@@ -107,7 +107,7 @@ if (empty($erreurs)) {
             <input type="text" name="modele" value="<?= e($modele) ?>" >
             
             <label>Prix_jour</label>
-            <input type="Number" name="prix_jour" value="<?= e($prix_jour) ?>" >
+            <input type="number" name="prix_jour" value="<?= e($prix_jour) ?>" >
             
             <button type="submit">Ajouter</button>
 

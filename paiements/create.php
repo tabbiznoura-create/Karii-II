@@ -14,10 +14,10 @@ $date_paiement = '';
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
-    $montant = trim($_POST['montant']);
-    $mode_paiement = trim($_POST['mode_paiement']);
-    $id_reservation = trim($_POST['id_reservation']);
-    $date_paiement = trim($_POST['date_paiement']);
+    $montant = trim($_POST['montant'] ?? '');
+    $mode_paiement = trim($_POST['mode_paiement'] ?? '');
+    $id_reservation = trim($_POST['id_reservation'] ?? '');
+    $date_paiement = trim($_POST['date_paiement'] ?? '');
 
 
     // Validation du montant
@@ -34,11 +34,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     if($montant_valide === false) {
         $erreurs[] = "Le montant doit être un nombre entier positif en centimes.";
         } 
-
-
-    $sql = "SELECT prix_jour * DATEDIFF(date_retour, date_emprunt) AS prix_total 
-        FROM reservation
-        WHERE id_reservation = :id_reservation";
 
     // Validation de id_reservation
     $id_valide = filter_var($id_reservation, FILTER_VALIDATE_INT);
@@ -57,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $erreurs[] = "La date de paiement est obligatoire.";
         }
 
- // 6. Vérifier la réservation et calculer le reste
+    //Vérifier la réservation et calculer le reste
     if (empty($erreurs)) {
 
         $sql = "SELECT prix_jour * DATEDIFF(date_retour, date_emprunt) AS prix_total
@@ -131,12 +126,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Ajoter une paiement</title>
+    <title>Ajouter une paiement</title>
     <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
 
-<h1>Ajoter une paiement</h1>
+<h1>Ajouter une paiement</h1>
 
     <?php if (!empty($erreurs)): ?>
         <div class="errors">
@@ -156,9 +151,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             
             <label>Mode_paiement</label>
             <select name="mode_paiement">
-                <option value="especes">Espèces</option>
-                <option value="carte">Carte</option>
-                <option value="virement">Virement</option>
+                <option value="especes" <?= $mode_paiement === 'especes' ? 'selected' : '' ?>>Espèces</option>
+                <option value="carte" <?= $mode_paiement === 'carte' ? 'selected' : '' ?>>Carte</option>
+                <option value="virement" <?= $mode_paiement === 'virement' ? 'selected' : '' ?>>Virement</option>
             </select> 
 
             <label>id_reservation</label>
@@ -171,6 +166,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
     </form>        
 
-
+        <a href="index.php">Retour à la liste</a>
+        
 </body>
 </html>
