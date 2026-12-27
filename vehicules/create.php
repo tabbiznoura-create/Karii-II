@@ -34,10 +34,26 @@ $prix_valide = filter_var(
 );
 
 if($prix_valide === false) {
-    $erreurs[] = "Le prix doit etre entre 20 000 centimes et 80 000 centimes.";
+    $erreurs[] = "Le prix doit etre entre 20 000 et 80 000 centimes.";
 }
 
-// Ajouter le client
+
+$sql = "SELECT COUNT(*) FROM voiture WHERE immatriculation = :immatriculation";
+
+$stmt = $pdo->prepare($sql);
+
+$stmt->execute ([
+    ':immatriculation' => $immatriculation
+]);
+
+$existe = $stmt->fetchColumn();
+
+if ($existe > 0) {
+    $erreurs[] = "Cette immatriculation existe déjà.";
+}
+
+
+// Ajouter le vhécule
 if (empty($erreurs)) {
 
     $sql = "INSERT INTO voiture (immatriculation, marque, modele, prix_jour)

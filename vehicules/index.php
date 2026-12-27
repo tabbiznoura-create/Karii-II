@@ -31,6 +31,7 @@ $voitures = $stmt->fetchAll();
             <a href="index.php">Voitures</a>
             <a href="../reservations/index.php">Réservations</a>
             <a href="../entretiens/index.php">Entretiens</a>
+            <a href="../paiements/index.php">Paiements</a>
         </nav>
     </header>
 
