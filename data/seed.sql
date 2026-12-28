@@ -28,7 +28,7 @@ INSERT INTO reservation
 (id_reservation, date_emprunt, date_retour, id_client, immatriculation, prix_jour, caution, status)
 VALUES
 (41, '2026-12-01', '2026-12-03', 1, '12345-A-1', 30000.00, 100000.00, 'confirmee'),
-(42, '2026-12-02', '2026-12-04', 2, '12355-A-1', 40000.00, 200000.00, 'en_cours'),
+-(42, '2026-12-02', '2026-12-04', 2, '12355-A-1', 40000.00, 200000.00, 'en_cours'),
 (43, '2026-12-03', '2026-12-05', 3, '12357-A-1', 20000.00, 200000.00, 'terminee'),
 (44, '2026-12-04', '2026-12-06', 4, '12358-A-1', 30000.00, 100000.00, 'annulee'),
 (45, '2026-12-05', '2026-12-07', 5, '12349-A-1', 20000.00, 200000.00, 'en_attente'),
@@ -48,23 +48,23 @@ VALUES
 (59, '2026-12-19', '2026-12-21', 3, '12358-A-1', 30000.00, 200000.00, 'terminee'),
 (60, '2026-12-20', '2026-12-22', 4, '12358-A-1', 30000.00, 200000.00, 'terminee');
 
-INSERT INTO paiement (id_paiement, montant, mode_paiement, id_reservation)
+INSERT INTO paiement (id_paiement, montant, mode_paiement, id_reservation, date_paiement)
 VALUES
-(1, 60000.00, 'especes', 41),
-(2, 80000.00, 'especes', 42),
-(3, 40000.00, 'carte', 43),
-(4, 40000.00, 'carte', 45),
-(5, 60000.00, 'virement', 46),
-(6, 60000.00, 'especes', 47),
-(7, 80000.00, 'carte', 48),
-(8, 40000.00, 'virement', 49),
-(9, 60000.00, 'especes', 50),
-(10, 60000.00, 'especes', 52),
-(11, 60000.00, 'virement', 53),
-(12, 80000.00, 'especes', 54);
+(1, 60000.00, 'especes', 41, '2026-01-10'),
+(2, 80000.00, 'especes', 42, '2026-01-15'),
+(3, 40000.00, 'carte', 43, '2026-02-05'),
+(4, 40000.00, 'carte', 45, '2026-02-18'),
+(5, 60000.00, 'virement', 46, '2026-03-03'),
+(6, 60000.00, 'especes', 47, '2026-03-20'),
+(7, 80000.00, 'carte', 48, '2026-04-08'),
+(8, 40000.00, 'virement', 49, '2026-04-22'),
+(9, 60000.00, 'especes', 50, '2026-05-12'),
+(10, 60000.00, 'especes', 52, '2026-05-25'),
+(11, 60000.00, 'virement', 53, '2026-06-07'),
+(12, 80000.00, 'especes', 54, '2026-06-19');
 
 INSERT INTO entretien
-(id_entretien, `date_prévue`, date_realisation, cout, immatriculation)
+(id_entretien, date_prévue, date_realisation, cout, immatriculation)
 VALUES
 (1, '2026-12-01', NULL, 0.00, '12345-A-1'),
 (2, '2026-12-02', '2026-12-02', 3000.00, '12355-A-1'),
