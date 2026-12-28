@@ -1,4 +1,3 @@
-
 <?php 
 
 require_once __DIR__ . '/../config/db.php';
@@ -41,6 +40,18 @@ $voitures = $stmt->fetchAll();
 
         <a href="create.php" class="btn">+ Ajouter un véhicule</a>
 
+                <?php if (isset($_GET['erreur']) && $_GET['erreur'] === 'reservations'): ?>
+
+                <p>Impossible de supprimer ce vihécule : il possède des réservations.</p>
+
+                <?php endif; ?>
+
+                <?php if (isset($_GET['success']) && $_GET['success'] === 'suppression'): ?>
+
+                    <p>La vihécule a été supprimé avec succès.</p>
+
+                <?php endif; ?>
+
         <table>
             <thead>
                 <tr>
@@ -56,6 +67,8 @@ $voitures = $stmt->fetchAll();
                 <?php if (count($voitures) > 0): ?>
 
                     <?php foreach ($voitures as $voiture): ?>
+
+                
                 <tr>
                     <td><?= e($voiture['immatriculation']) ?></td>
                     <td><?= e($voiture['marque']) ?></td>
@@ -63,7 +76,8 @@ $voitures = $stmt->fetchAll();
                     <td><?= e($voiture['prix_jour']) ?></td>
                     <td>
                         <a href="edit.php?id=<?= urlencode($voiture['immatriculation']) ?>">Modifier</a>
-                        <a href="delete.php?id=<?= urlencode($voiture['immatriculation']) ?>">Supprimer</a>
+                        <a href="delete.php?id=<?= urlencode($voiture['immatriculation']) ?>"
+                        onclick="return confirm('Voulez-vous vraiment supprimer ce voiture ?')">Supprimer</a>
                     </td>
                 </tr>
 

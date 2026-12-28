@@ -12,10 +12,10 @@ $email = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    $nom = trim($_POST['nom'] ?? '');
+    $nom = trim($_POST['nom']);
     $prenom = trim($_POST['prenom']);
     $telephone = trim($_POST['telephone']);
-    $email = trim($_POST['email']);
+    $email = trim($_POST['email'] ?? '');
 
 
     // Validation du nom

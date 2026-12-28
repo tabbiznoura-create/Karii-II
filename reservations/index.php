@@ -51,6 +51,10 @@ $reservations = $stmt->fetchAll();
 
         <a href="create.php" class="btn">+ Ajouter un reservation</a>
 
+        <?php if (isset($_GET['success']) && $_GET['success'] === 'suppression'): ?>
+        <p class="success">La réservation a été supprimée avec succès.</p>
+        <?php endif; ?>
+
         <table>
             <thead>
                 <tr>
@@ -89,7 +93,8 @@ $reservations = $stmt->fetchAll();
 
                     <td>
                         <a href="edit.php?id=<?= (int) $reservation['id_reservation'] ?>">Modifier</a>
-                        <a href="delete.php?id=<?= (int) $reservation['id_reservation'] ?>">Supprimer</a>
+                        <a href="delete.php?id=<?= (int) $reservation['id_reservation'] ?>"
+   onclick="return confirm('Voulez-vous vraiment supprimer cette reservaion ?')">Supprimer</a>
                     </td>
                 </tr>
 

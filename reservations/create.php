@@ -1,0 +1,228 @@
+<?php
+
+require_once __DIR__ . '/../config/db.php';
+
+$pdo = db();
+
+$erreurs = [];
+
+// Valeurs par défaut
+$date_emprunt = '';
+$date_retour = '';
+$id_client = '';
+$immatriculation = '';
+$prix_jour = '';
+$caution = '';
+$status = 'en_attente';
+
+// Récupérer la liste des clients
+$sql = "SELECT id_client, nom, prenom FROM client ORDER BY nom";
+
+$stmt = $pdo->query($sql);
+
+$clients = $stmt->fetchAll();
+
+// Récupérer la liste des voitures
+$sql = "SELECT immatriculation, marque, modele, prix_jour
+        FROM voiture ORDER BY marque";
+
+$stmt = $pdo->query($sql);
+
+$voitures = $stmt->fetchAll();
+
+// Traitement du formulaire
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    $date_emprunt = trim($_POST['date_emprunt'] ?? '');
+    $date_retour = trim($_POST['date_retour'] ?? '');
+    $id_client = trim($_POST['id_client'] ?? '');
+    $immatriculation = trim($_POST['immatriculation'] ?? '');
+    $prix_jour = trim($_POST['prix_jour'] ?? '');
+    $caution = trim($_POST['caution'] ?? '');
+    $status = trim($_POST['status'] ?? '');
+
+    // Validation du client
+    $sql = "SELECT COUNT(*) FROM client WHERE id_client = :id_client";
+
+    $stmt = $pdo->prepare($sql);
+
+    $stmt->execute([
+        ':id_client' => $id_client
+    ]);
+
+    if ($stmt->fetchColumn() == 0) {
+        $erreurs[] = "Le client sélectionné n'existe pas.";
+    }
+
+    // Validation de la voiture
+    $sql = "SELECT COUNT(*) FROM voiture
+            WHERE immatriculation = :immatriculation";
+
+    $stmt = $pdo->prepare($sql);
+
+    $stmt->execute([
+        ':immatriculation' => $immatriculation
+    ]);
+
+    if ($stmt->fetchColumn() == 0) {
+        $erreurs[] = "La voiture sélectionnée n'existe pas.";
+    }
+
+    // Validation des dates
+    if (empty($date_emprunt) || empty($date_retour)) {
+
+        $erreurs[] = "Les deux dates sont obligatoires.";
+
+    } elseif ($date_retour <= $date_emprunt) {
+
+        $erreurs[] = "La date de retour doit être après la date d'emprunt.";
+    }
+
+    // Validation du prix par jour
+    $prix_valide = filter_var($prix_jour, FILTER_VALIDATE_FLOAT);
+
+    if ($prix_valide === false || $prix_valide < 200 || $prix_valide > 800) {
+        $erreurs[] = "Le prix par jour doit être entre 200 et 800 DH.";
+    }
+
+    // Validation de la caution
+    $caution_valide = filter_var($caution, FILTER_VALIDATE_FLOAT);
+
+    if ($caution_valide === false || $caution_valide < 0 || $caution_valide > 5000) {
+        $erreurs[] = "La caution doit être entre 0 et 5000 DH.";
+    }
+
+    // Validation du statut
+    $statuts_valides = [
+        'en_attente',
+        'confirmee',
+        'en_cours',
+        'terminee',
+        'annulee'
+    ];
+
+    if (!in_array($status, $statuts_valides, true)) {
+        $erreurs[] = "Le statut est invalide.";
+    }
+
+    // Vérifier la disponibilité de la voiture
+    if (empty($erreurs)) {
+
+        $sql = "SELECT COUNT(*) FROM reservation
+                WHERE immatriculation = :immatriculation
+                AND status != 'annulee'
+                AND date_emprunt < :date_retour
+                AND date_retour > :date_emprunt";
+
+        $stmt = $pdo->prepare($sql);
+
+        $stmt->execute([
+            ':immatriculation' => $immatriculation,
+            ':date_emprunt' => $date_emprunt,
+            ':date_retour' => $date_retour
+        ]);
+
+        if ($stmt->fetchColumn() > 0) {
+            $erreurs[] = "Cette voiture est déjà réservée pendant cette période.";
+        }
+    }
+
+    // Ajouter la réservation
+    if (empty($erreurs)) {
+
+        $sql = "INSERT INTO reservation
+                (date_emprunt, date_retour, id_client,
+                 immatriculation, prix_jour, caution, status)
+                VALUES
+                (:date_emprunt, :date_retour, :id_client,
+                 :immatriculation, :prix_jour, :caution, :status)";
+
+        $stmt = $pdo->prepare($sql);
+
+        $stmt->execute([
+            ':date_emprunt' => $date_emprunt,
+            ':date_retour' => $date_retour,
+            ':id_client' => $id_client,
+            ':immatriculation' => $immatriculation,
+            ':prix_jour' => $prix_valide,
+            ':caution' => $caution_valide,
+            ':status' => $status
+        ]);
+
+        redirect('index.php');
+    }
+}
+
+?>
+
+<h1>Ajouter une réservation</h1>
+
+<?php if (!empty($erreurs)): ?>
+    <ul>
+        <?php foreach ($erreurs as $erreur): ?>
+            <li><?= e($erreur) ?></li>
+        <?php endforeach; ?>
+    </ul>
+<?php endif; ?>
+
+<form method="POST">
+
+    <label>Client</label>
+    <select name="id_client" required>
+        <option value="">Choisir un client</option>
+
+        <?php foreach ($clients as $client): ?>
+            <option value="<?= e((string)$client['id_client']) ?>"
+                <?= $id_client == $client['id_client'] ? 'selected' : '' ?>>
+                <?= e($client['nom'] . ' ' . $client['prenom']) ?>
+            </option>
+        <?php endforeach; ?>
+    </select>
+
+    <label>Voiture</label>
+    <select name="immatriculation" id="voiture" required>
+        <option value="">Choisir une voiture</option>
+
+        <?php foreach ($voitures as $voiture): ?>
+            <option
+                value="<?= e($voiture['immatriculation']) ?>"
+                data-prix="<?= e((string)$voiture['prix_jour']) ?>"
+                <?= $immatriculation === $voiture['immatriculation'] ? 'selected' : '' ?>>
+                <?= e($voiture['marque'] . ' ' . $voiture['modele'] . ' - ' . $voiture['immatriculation']) ?>
+            </option>
+        <?php endforeach; ?>
+    </select>
+
+    <label>Date d'emprunt</label>
+    <input type="date" name="date_emprunt"
+           value="<?= e($date_emprunt) ?>" required>
+
+    <label>Date de retour</label>
+    <input type="date" name="date_retour"
+           value="<?= e($date_retour) ?>" required>
+
+    <label>Prix par jour (DH)</label>
+    <input type="number" name="prix_jour"
+           min="200" max="800" step="0.01"
+           value="<?= e((string)$prix_jour) ?>" required>
+
+    <label>Caution (DH)</label>
+    <input type="number" name="caution"
+           min="0" max="5000" step="0.01"
+           value="<?= e((string)$caution) ?>" required>
+
+    <label>Statut</label>
+    <select name="status" required>
+        <?php foreach (['en_attente', 'confirmee', 'en_cours', 'terminee', 'annulee'] as $statut): ?>
+            <option value="<?= e($statut) ?>"
+                <?= $status === $statut ? 'selected' : '' ?>>
+                <?= e($statut) ?>
+            </option>
+        <?php endforeach; ?>
+    </select>
+
+    <button type="submit">Ajouter la réservation</button>
+
+</form>
+
+<a href="index.php">Retour</a>
