@@ -10,35 +10,71 @@ Elle permet de gérer les clients, les véhicules, les réservations, les paieme
 
 Le projet est organisé en plusieurs dossiers pour séparer les fonctionnalités :
 
-```text
 Kari-II/
 │
 ├── config/
 │   └── db.php
 │
-├── includes/
+├── images/
+│   ├── image.png
+│   ├── image-1.png
+│   ├── image-2.png
+│   ├── image-3.png
+│   ├── image-4.png
+│   └── image-5.png
+│
+├── data/
+│   ├── queries.sql
+│   ├── schema.sql
+│   └── seed.sql
 │
 ├── clients/
+│   ├── create.php
+│   ├── delete.php
+│   ├── edit.php
+│   └── index.php
+│
 ├── vehicules/
+│   ├── create.php
+│   ├── delete.php
+│   ├── edit.php
+│   └── index.php
+│
 ├── reservations/
+│   ├── create.php
+│   ├── delete.php
+│   ├── edit.php
+│   └── index.php
+│
 ├── paiements/
+│   ├── create.php
+│   └── index.php
+│
 ├── entretiens/
+│   ├── create.php
+│   └── index.php
+│
+├── includes/
+│   └── (fichiers réutilisables)
 │
 ├── css/
 │   └── style.css
 │
 ├── index.php
 └── README.md
-```
 
-- `config/` : connexion à la base de données.
-- `includes/` : fichiers réutilisables.
-- `clients/` : gestion des clients.
-- `vehicules/` : gestion des véhicules.
-- `reservations/` : gestion des réservations.
-- `paiements/` : gestion des paiements.
-- `entretiens/` : gestion des entretiens.
-- `css/` : styles de l'application.
+- config/ : connexion à la base de données.
+- includes/ : fichiers réutilisables.
+- clients/ : gestion des clients.
+- vehicules/ : gestion des véhicules.
+- reservations/ : gestion des réservations.
+- paiements/ : gestion des paiements.
+- entretiens/ : gestion des entretiens.
+- css/ : styles de l'application.
+- images/ : images de l'application.
+- data/ : fichiers SQL.
+- index.php : page d'accueil.
+- README.md : documentation du projet.
 
 ## 3. Choix techniques
 
@@ -98,15 +134,15 @@ Ces difficultés m'ont permis de mieux comprendre PHP, PDO et la gestion des bas
 
 ### Gestion des réservations
 
-![Gestion des réservations](captures/reservations.png)
+![Gestion des réservations]![alt text](image-3.png)
 
 ### Gestion des paiements
 
-![Gestion des paiements](captures/paiements.png)
+![Gestion des paiements]![alt text](image-4.png)
 
 ### Gestion des entretiens
 
-![Gestion des entretiens](captures/entretiens.png)
+![Gestion des entretiens]![alt text](image-5.png)
 
 ## 7. Installation et lancement
 
