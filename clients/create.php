@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../classes/Client.php';
 
 $pdo = db();
 
@@ -12,48 +13,32 @@ $email = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    $nom = trim($_POST['nom']);
-    $prenom = trim($_POST['prenom']);
-    $telephone = trim($_POST['telephone']);
+    $nom = trim($_POST['nom'] ?? '');
+    $prenom = trim($_POST['prenom'] ?? '');
+    $telephone = trim($_POST['telephone'] ?? '');
     $email = trim($_POST['email'] ?? '');
 
 
-    // Validation du nom
-    if (strlen($nom) < 2 || strlen($nom) > 40) {
-        $erreurs[] = "Le nom doit contenir entre 2 et 40 caractères.";
-    }
+try{
 
-    // Validation du prénom
-    if(strlen ($prenom) < 2|| strlen($prenom) > 40) {
-        $erreur[] = "le prénom doit contenir entre 2 et 40 caractères.";
-    }
-
-
-    if(!preg_match('/^06[0-9]{8}$/',$telephone)) {
-        $erreurs[] = "Le numéros est invalide.";
-    }
-
-    if(!empty($email) && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $erreurs[] ="L'addresse email est invalide ";
-    }
+// Création de l'objet Client
+$client = new Client(
+    null,
+    $nom,
+    $prenom,
+    $telephone,
+    $email
+);
 
     // Ajouter le client
-    if (empty($erreurs))  {
-
-        $sql = "INSERT INTO client (nom, prenom, telephone, email)
-                VALUES (:nom, :prenom, :telephone, :email)";
-
-                $stmt = $pdo->prepare($sql);
-
-                $stmt->execute([
-                    ':nom' => $nom,
-                    ':prenom' => $prenom,
-                    ':telephone' => $telephone,
-                    ':email' => $email !== '' ? $email : null
-                ]);
-                    redirect('../clients/index.php');
-            }
-        }                
+    $client->ajouter($pdo);
+    
+    redirect('../clients/index.php');  
+                 
+    } catch (Exception $e){
+        $erreurs[] = $e->getMessage();
+    }
+}
               ?>
 
         <!DOCTYPE html>

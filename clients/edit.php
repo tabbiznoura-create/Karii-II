@@ -2,6 +2,7 @@
 <?php
 
 require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../classes/Client.php';
 
 $pdo = db();
 
@@ -23,18 +24,27 @@ $stmt->execute([
     ':id_client' => $id_client
 ]);
 
-$client = $stmt->fetch();
+$row = $stmt->fetch();
 
 // Vérifier si le client existe
-if (!$client) {
+if (!$row) {
     redirect('index.php');
 }
 
+// Transformer les données en objet Client
+$client = new Client(
+        $row['id_client'],
+        $row['nom'],
+        $row['prenom'],
+        $row['telephone'],
+        $row['email']
+);
+
 // Garder les anciennes valeurs
-$nom = $client['nom'];
-$prenom = $client['prenom'];
-$telephone = $client['telephone'];
-$email = $client['email'] ?? '';
+$nom = $client->getNom();
+$prenom = $client->getPrenom();
+$telephone = $client->getTelephone();
+$email = $client->getEmail() ?? '';
 
 // Traitement du formulaire
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -44,69 +54,59 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $telephone = trim($_POST['telephone'] ?? '');
     $email = trim($_POST['email'] ?? '');
 
-    // Validation du nom
-    if (strlen($nom) < 2 || strlen($nom) > 40) {
-        $erreurs[] = "Le nom doit contenir entre 2 et 40 caractères.";
-    }
-
-    // Validation du prénom
-    if (strlen($prenom) < 2 || strlen($prenom) > 40) {
-        $erreurs[] = "Le prénom doit contenir entre 2 et 40 caractères.";
-    }
-
-    // Validation du téléphone
-    if (!preg_match('/^06[0-9]{8}$/', $telephone)) {
-        $erreurs[] = "Le téléphone doit contenir 10 chiffres et commencer par 06.";
-    }
-
-    // Vérifier si le téléphone existe déjà chez un autre client
-    if (empty($erreurs)) {
-
-        $sql = "SELECT COUNT(*) FROM client
-                WHERE telephone = :telephone
-                AND id_client != :id_client";
+    try {
+        // la creation d'un objet avec les nouvelles informations
+        $clientModifie = new Client(
+            $id_client,
+            $nom,
+            $prenom,
+            $telephone,
+            $email
+        );
+        // la virification est ce que le telephoe est unique 
+        $sql = "SELECT COUNT(*) FROM client 
+            WHERE telephone = :telephone
+            AND id_client != :id_client";
 
         $stmt = $pdo->prepare($sql);
 
         $stmt->execute([
-            ':telephone' => $telephone,
+            ':telephone' => $clientModifie->getTelephone(),
             ':id_client' => $id_client
         ]);
-
+        
         if ($stmt->fetchColumn() > 0) {
             $erreurs[] = "Ce numéro de téléphone existe déjà.";
         }
-    }
 
-    // Validation de l'email
-    if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $erreurs[] = "L'adresse email est invalide.";
-    }
-
-    // Mise à jour du client
-    if (empty($erreurs)) {
-
-        $sql = "UPDATE client
+        
+        
+        // Mise à jour du client
+        if (empty($erreurs)) {
+            
+            $sql = "UPDATE client
                 SET nom = :nom,
                     prenom = :prenom,
                     telephone = :telephone,
                     email = :email
                 WHERE id_client = :id_client";
 
-        $stmt = $pdo->prepare($sql);
+$stmt = $pdo->prepare($sql);
 
-        $stmt->execute([
-            ':nom' => $nom,
-            ':prenom' => $prenom,
-            ':telephone' => $telephone,
-            ':email' => $email === '' ? null : $email,
-            ':id_client' => $id_client
-        ]);
-
-        redirect('index.php');
+$stmt->execute([
+    ':nom' => $clientModifie->getNom(),
+    ':prenom' => $clientModifie->getPrenom(),
+    ':telephone' => $clientModifie->getTelephone(),
+    ':email' => $clientModifie->getEmail(),
+    ':id_client' => $id_client
+    ]);
+    
+    redirect('index.php');
     }
-}
-
+    } catch (Exception $e) {
+        $erreurs[] = $e->getMessage();
+    }
+    }
 ?>
 
 <!DOCTYPE html>
