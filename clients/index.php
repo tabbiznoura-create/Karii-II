@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../classes/Client.php';
 
 $pdo = db();
 
@@ -8,7 +9,23 @@ $sql = "SELECT id_client, nom, prenom, telephone, email FROM client ORDER BY id_
 
 $stmt = $pdo->query($sql);
 
-$clients = $stmt->fetchAll();
+// Récupérer les clients sous forme de tableaux
+$rows = $stmt->fetchAll();
+
+// Transformer les tableaux en objets Client
+$cients = [];
+
+foreach($rows as $row) {
+
+    $client = new Client(
+        $row['id_client'],
+        $row['nom'],
+        $row['prenom'],
+        $row['telephone'],
+        $row['email'],
+    );
+    $clients[] = $client;
+}
 
 ?>
 
@@ -74,14 +91,14 @@ $clients = $stmt->fetchAll();
 
 
                 <tr>
-                    <td><?= (int) $client['id_client'] ?></td>
-                    <td><?= e($client['nom']) ?></td>
-                    <td><?= e($client['prenom']) ?></td>
-                    <td><?= (string) $client['telephone']?></td>
-                    <td><?= (string) $client['email']?></td>
+                    <td><?= e((string) $client->getId()) ?></td>
+                    <td><?= e($client->getNom()) ?></td>
+                    <td><?= e($client->getPrenom()) ?></td>
+                    <td><?= e($client->getTelephone()) ?></td>
+                    <td><?= e($client->getEmail() ?? '') ?></td>
                     <td>
-                        <a href="edit.php?id=<?= (int) $client['id_client']?>">Modifier</a>
-                        <a href="delete.php?id=<?= (int) $client['id_client']?>"
+                        <a href="edit.php?id=<?= e((string) $client->getID())?>">Modifier</a>
+                        <a href="delete.php?id=<?= e((string) $client->getID())?>"
                         onclick="return confirm('Voulez-vous vraiment supprimer ce client ?')">Supprimer</a>
                     </td>
                 </tr>

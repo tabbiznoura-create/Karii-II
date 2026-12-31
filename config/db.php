@@ -16,6 +16,8 @@ function db(): PDO
         try {
 
             $pdo = new PDO(
+
+                // $dsn:
                 "mysql:host=$host;port=$port;dbname=$dbname;charset=utf8mb4",
                 $username,
                 $password,
